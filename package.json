@@ -16,6 +16,7 @@
     "nextjs",
     "vite-preload-error",
     "rspack",
+    "esbuild",
     "vue",
     "vue-router",
     "react",
@@ -51,6 +52,10 @@
     "./webpack": {
       "types": "./dist/webpack.d.ts",
       "import": "./dist/webpack.js"
+    },
+    "./esbuild": {
+      "types": "./dist/esbuild.d.ts",
+      "import": "./dist/esbuild.js"
     },
     "./svelte": {
       "types": "./dist/svelte.d.ts",
@@ -96,7 +101,8 @@
   "typesVersions": {
     "*": {
       "next": ["dist/next.d.ts"],
-      "nuxt": ["dist/nuxt.d.ts"]
+      "nuxt": ["dist/nuxt.d.ts"],
+      "esbuild": ["dist/esbuild.d.ts"]
     }
   },
   "sideEffects": [
@@ -118,6 +124,7 @@
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.33",
     "@types/react-test-renderer": "^18.3.2",
+    "esbuild": "^0.28.2",
     "react": "^18.3.1",
     "react-test-renderer": "^18.3.1",
     "typescript": "^5.7.2",
@@ -128,6 +135,7 @@
     "webpack": "^5.0.0",
     "html-webpack-plugin": "^5.0.0",
     "@rspack/core": "^1.7.12 || ^2.0.0",
+    "esbuild": ">=0.17.0",
     "vue-router": ">=4.0.0",
     "react": ">=18.0.0",
     "next": "*",
@@ -144,6 +152,9 @@
       "optional": true
     },
     "@rspack/core": {
+      "optional": true
+    },
+    "esbuild": {
       "optional": true
     },
     "vue-router": {

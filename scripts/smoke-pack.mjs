@@ -30,6 +30,7 @@ const cases = [
     dependencies: ["@rspack/core"],
     htmlImport: 'import { HtmlRspackPlugin as HtmlPlugin } from "@rspack/core";',
   },
+  { name: "esbuild", esbuild: "0" },
   { name: "react-18", react: 18 },
   { name: "react-19", react: 19 },
 ];
@@ -56,6 +57,8 @@ try {
     const deps = [tarball];
     if (scenario.react) {
       deps.push(`react@${scenario.react}`);
+    } else if (scenario.esbuild) {
+      deps.push(`esbuild@${scenario.esbuild}`);
     } else if (scenario.vite) {
       deps.push(`vite@${scenario.vite}`);
     } else {
@@ -95,6 +98,23 @@ try {
         'assert.equal(typeof ChunkReloadBoundary, "function");',
       ]);
       console.log(`PASS ${scenario.name} (install + packed adapter exports)`);
+      continue;
+    }
+
+    if (scenario.esbuild) {
+      writeFileSync(join(dir, "entry.js"), 'console.log("smoke");');
+      checkImports(dir, [
+        'import { build } from "esbuild";',
+        'import { chunkReloadEsbuildPlugin } from "chunk-reload/esbuild";',
+        "await build({",
+        '  entryPoints: ["entry.js"], bundle: true, minify: true, outdir: "dist",',
+        "  plugins: [chunkReloadEsbuildPlugin()],",
+        "});",
+      ]);
+      const bundle = readFileSync(join(dir, "dist", "entry.js"), "utf8");
+      assert.match(bundle, /__CHUNK_RELOAD_DEPLOY_ID="[0-9a-f]{16}"/, `${scenario.name}: missing deploy ID`);
+      assert.match(bundle, /chunk-reload:once/, `${scenario.name}: missing reload guard`);
+      console.log(`PASS ${scenario.name} (install + production build)`);
       continue;
     }
 

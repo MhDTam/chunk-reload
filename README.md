@@ -76,6 +76,39 @@ installer or `enabled: false` to disable both changes.
 
 See the [Webpack and Rspack plugin guide](docs/webpack-plugin.md) for both configs and migration from manual setup.
 
+### esbuild client builds
+
+Add the plugin to the options of your browser build:
+
+```ts
+import * as esbuild from "esbuild"
+import { chunkReloadEsbuildPlugin } from "chunk-reload/esbuild"
+
+await esbuild.build({
+  entryPoints: ["src/main.ts"],
+  bundle: true,
+  splitting: true,
+  format: "esm",
+  outdir: "dist",
+  plugins: [chunkReloadEsbuildPlugin()],
+})
+```
+
+The plugin adds `chunk-reload/install` to the build and sets
+`window.__CHUNK_RELOAD_DEPLOY_ID`, so your HTML needs no meta tag. A
+`deploy-id` meta tag that is still on the page takes precedence. The plugin
+does nothing in builds without `bundle: true` or for another `platform`,
+such as `node`.
+
+- `deployId`: use a non-blank ID such as a commit SHA or release ID. If omitted,
+  the ID is a stable fingerprint of the emitted files. Getting it bundles your app
+  a second time in memory, so set `deployId` if that is slow or if another plugin
+  must run only once.
+- `install: false`: only set the deploy ID; keep your manual client installer.
+- `enabled: false`: change nothing.
+
+The plugin supports esbuild 0.17 and newer, which stays an optional peer dependency.
+
 ### Proactive version polling (`chunk-reload/version`)
 
 To show a soft update banner before a user hits a stale chunk 404, import `startVersionCheck` from `chunk-reload/version`:
