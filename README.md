@@ -225,6 +225,25 @@ export function RouteError() {
 
 The adapter adds no runtime dependencies.
 
+### TanStack Router
+
+TanStack Router renders its error component for a failed lazy import, so the global listeners may not see it. Pass the error from `defaultOnCatch` to `handleTanStackRouterChunkError`:
+
+```tsx
+import { createRouter } from "@tanstack/react-router"
+import { handleTanStackRouterChunkError } from "chunk-reload/tanstack-router"
+
+const router = createRouter({
+  routeTree,
+  defaultErrorComponent: () => <p>Something went wrong.</p>,
+  defaultOnCatch: (error) => {
+    handleTanStackRouterChunkError(error)
+  },
+})
+```
+
+It returns `true` when it reloads the tab, and shares the one-reload guard and options of the global installer. See the [TanStack Router recipe](docs/framework-recipes.md#tanstack-router). The adapter adds no dependencies.
+
 ### React helpers
 
 `chunk-reload/react` needs React 18 or newer. `react` is an optional peer dependency, so the core package and `chunk-reload/install` still have no dependencies.

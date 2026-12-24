@@ -60,6 +60,10 @@
       "types": "./dist/react-router.d.ts",
       "import": "./dist/react-router.js"
     },
+    "./tanstack-router": {
+      "types": "./dist/tanstack-router.d.ts",
+      "import": "./dist/tanstack-router.js"
+    },
     "./version": {
       "types": "./dist/version.d.ts",
       "import": "./dist/version.js"

@@ -66,6 +66,34 @@ export default function App({ Component, pageProps }: AppProps) {
 }
 ```
 
+## TanStack Router
+
+Add `import "chunk-reload/install"` at the top of your client entry, then forward
+the errors the router catches:
+
+```tsx
+import { createRouter } from "@tanstack/react-router"
+import { handleTanStackRouterChunkError } from "chunk-reload/tanstack-router"
+
+const router = createRouter({
+  routeTree,
+  defaultErrorComponent: () => <p>Something went wrong.</p>,
+  defaultOnCatch: (error) => {
+    if (!handleTanStackRouterChunkError(error)) console.error(error)
+  },
+})
+```
+
+The router only calls `defaultOnCatch` for routes that have an error component, so
+set `defaultErrorComponent` too. A route with its own `onCatch` replaces the
+default. Call the helper there as well.
+
+Components loaded with `lazyRouteComponent` or automatic code splitting already get
+one reload from TanStack Router when the module is missing. The helper does not add
+a second reload for the same module. It covers what the router leaves to the error
+component, such as `route.lazy()` files, imports inside loaders, CSS preload errors
+and webpack or Rspack chunks.
+
 ## Vue 3
 
 Add this import at the top of `src/main.ts` or your client entry if you use SSR.
