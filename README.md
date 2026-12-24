@@ -208,6 +208,8 @@ export default defineNuxtConfig({
 
 The helper shares the one-reload guard and options of the global installer and returns a cleanup function. It adds no dependencies. See the [Nuxt recipe](docs/framework-recipes.md#nuxt).
 
+See the [Nuxt guide](docs/nuxt.md) for options, deploy IDs and testing recovery on a staging deployment.
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:
