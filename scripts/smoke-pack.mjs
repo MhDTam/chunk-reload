@@ -72,7 +72,16 @@ try {
 
     if (scenario.name === "no-vite") {
       // Inspect the installed tarball, not the build output in this checkout.
-      for (const file of ["dist/react.js", "dist/react.d.ts", "dist/sw.js", "dist/sw.d.ts", "dist/svelte.js", "dist/svelte.d.ts"]) {
+      for (const file of [
+        "dist/angular.js",
+        "dist/angular.d.ts",
+        "dist/react.js",
+        "dist/react.d.ts",
+        "dist/sw.js",
+        "dist/sw.d.ts",
+        "dist/svelte.js",
+        "dist/svelte.d.ts",
+      ]) {
         assert.ok(statSync(join(dir, "node_modules", "chunk-reload", file)).isFile(), file);
       }
       checkImports(dir, [
@@ -82,6 +91,21 @@ try {
         'assert.throws(() => import.meta.resolve("@sveltejs/kit"), { code: "ERR_MODULE_NOT_FOUND" });',
         'assert.throws(() => import.meta.resolve("react-router"), { code: "ERR_MODULE_NOT_FOUND" });',
         'assert.equal(handleRouteChunkError(new Error("Failed to fetch dynamically imported module")), false);',
+      ]);
+      checkImports(dir, [
+        'import assert from "node:assert/strict";',
+        'import { createAngularChunkErrorHandler } from "chunk-reload/angular";',
+        'assert.throws(() => import.meta.resolve("@angular/core"), { code: "ERR_MODULE_NOT_FOUND" });',
+        'const seen = [];',
+        'const handler = createAngularChunkErrorHandler({',
+        '  onError: error => seen.push(error),',
+        '  onBeforeReload: () => assert.fail("unexpected reload"),',
+        '});',
+        'const errors = [new Error("Failed to fetch dynamically imported module"), new Error("boom")];',
+        'for (const error of errors) handler.handleError(error);',
+        '// Without a window, each original error goes to onError.',
+        'assert.equal(seen.length, errors.length);',
+        'errors.forEach((error, index) => assert.equal(seen[index], error));',
       ]);
     }
 
@@ -146,6 +170,8 @@ try {
           'import { createSvelteKitHooks } from "chunk-reload/svelte";',
           'import type { ChunkReloadOptions } from "chunk-reload";',
           'import { handleRouteChunkError } from "chunk-reload/react-router";',
+          'import { createAngularChunkErrorHandler } from "chunk-reload/angular";',
+          'import type { AngularChunkErrorHandlerOptions } from "chunk-reload/angular";',
           'import {',
           '  startVersionCheck,',
           '  type VersionCheckOptions,',
@@ -173,6 +199,13 @@ try {
           "  },",
           "};",
           'handleRouteChunkError(new Error("Failed to fetch dynamically imported module"), routeOptions);',
+          "const angularOptions: AngularChunkErrorHandlerOptions = {",
+          "  ...routeOptions,",
+          "  onError: (error: unknown) => { void error; },",
+          "};",
+          "const angularHandler: { handleError(error: unknown): void } =",
+          "  createAngularChunkErrorHandler(angularOptions);",
+          'angularHandler.handleError(new Error("boom"));',
           "",
         ].join("\n") + webpackCheck,
       );
