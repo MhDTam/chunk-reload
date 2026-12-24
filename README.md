@@ -151,6 +151,28 @@ ignored. The adapter does not import Next.js or React at runtime. The examples
 were tested with Next.js 13.4 and 16.5. Next.js is an optional peer; older
 Next.js projects can continue using the core package without this adapter.
 
+### Nuxt 3 and 4 (`chunk-reload/nuxt`)
+
+Nuxt reports failed lazy routes and components through its `app:chunkError` hook. Connect it in `app/plugins/chunk-reload.client.ts` (Nuxt 4) or `plugins/chunk-reload.client.ts` (Nuxt 3):
+
+```ts
+import { installNuxtChunkReload } from "chunk-reload/nuxt"
+
+export default defineNuxtPlugin((nuxtApp) => {
+  installNuxtChunkReload(nuxtApp)
+})
+```
+
+By default Nuxt also reloads failed navigations itself. Hand that job to chunk-reload in `nuxt.config.ts`:
+
+```ts
+export default defineNuxtConfig({
+  experimental: { emitRouteChunkError: "manual" },
+})
+```
+
+The helper shares the one-reload guard and options of the global installer and returns a cleanup function. It adds no dependencies. See the [Nuxt recipe](docs/framework-recipes.md#nuxt).
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:

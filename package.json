@@ -75,11 +75,16 @@
     "./angular": {
       "types": "./dist/angular.d.ts",
       "import": "./dist/angular.js"
+    },
+    "./nuxt": {
+      "types": "./dist/nuxt.d.ts",
+      "import": "./dist/nuxt.js"
     }
   },
   "typesVersions": {
     "*": {
-      "next": ["dist/next.d.ts"]
+      "next": ["dist/next.d.ts"],
+      "nuxt": ["dist/nuxt.d.ts"]
     }
   },
   "sideEffects": [

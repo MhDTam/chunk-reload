@@ -96,13 +96,27 @@ Create `app/plugins/chunk-reload.client.ts` (Nuxt 4) or `plugins/chunk-reload.cl
 
 ```ts
 import { installChunkReload } from "chunk-reload"
-import { installVueRouterChunkReload } from "chunk-reload/vue"
+import { installNuxtChunkReload } from "chunk-reload/nuxt"
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   installChunkReload()
-  installVueRouterChunkReload(useRouter())
+  installNuxtChunkReload(nuxtApp)
 })
 ```
+
+Nuxt calls its `app:chunkError` hook for lazy route and component chunks that fail to
+load. Its default setting also reloads failed navigations on its own, outside the
+one-reload guard. Turn that off in `nuxt.config.ts` so only chunk-reload reloads:
+
+```ts
+export default defineNuxtConfig({
+  experimental: { emitRouteChunkError: "manual" },
+})
+```
+
+Do not set `emitRouteChunkError` to `false`, since Nuxt then stops calling the hook.
+`installNuxtChunkReload` accepts the same options as the global installer, does nothing
+in SSR, and returns a function that removes the hook.
 
 ## SvelteKit
 
